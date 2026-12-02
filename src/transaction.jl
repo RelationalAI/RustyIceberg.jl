@@ -579,14 +579,23 @@ created from currently reports, supply your own [`AssertRefSnapshotId`](@ref) he
 other requirement kind is added alongside the derived ones. Calling this more than once
 accumulates requirements rather than replacing the whole set.
 
+Supplied requirements are not checked against the in-memory table, only by the catalog, so
+a stale one fails the commit with `CATALOG_COMMIT_CONFLICT`. Every supplied requirement is
+sent, including several on the same value: requirements that contradict each other fail
+the commit rather than one of them being dropped.
+
 # Example
 ```julia
-# Pin this commit to a base snapshot resolved earlier (e.g. at job dispatch time), so a
-# retry of the same job keeps asserting the same base even if this table's current state
-# has since moved on.
+# Pin this commit to the table and base snapshot resolved earlier (e.g. when the job's
+# transaction started), so a retry of the same job keeps asserting the same base even if
+# this table's current state has since moved on. Pin the UUID too: a base of "no snapshot"
+# (`nothing`) also holds for a table that was dropped and re-created under the same name.
 with_overwrite(tx) do action
     add_data_files(action, new_files)
-    assert_requirements(action, [AssertRefSnapshotId("main", pinned_base_snapshot_id)])
+    assert_requirements(action, [
+        AssertTableUuid(pinned_table_uuid),
+        AssertRefSnapshotId("main", pinned_base_snapshot_id),
+    ])
 end
 ```
 """

@@ -439,3 +439,65 @@ end
     end
     println("✅ assert_requirements with an empty vector is a no-op")
 end
+
+# ---------------------------------------------------------------------------
+# Pinning the table's identity together with its base snapshot
+# ---------------------------------------------------------------------------
+
+@testset "assert_requirements pins the table UUID across a drop and re-create" begin
+    # A pinned base of "no snapshot yet" also holds for a table that was dropped and
+    # re-created under the same name. Only the UUID tells the two tables apart, and the
+    # action's own UUID requirement comes from the table the transaction was built from,
+    # i.e. the new one. So a pin is (UUID, snapshot id), not the snapshot id alone.
+    mktempdir() do warehouse
+        cat = catalog_create_memory(warehouse)
+        original = C_NULL
+        recreated = C_NULL
+        committed = C_NULL
+        try
+            create_namespace(cat, ["ns"])
+            original = create_table(cat, ["ns"], "t", _ar_schema())
+            pinned_uuid = table_uuid(original)
+            @test table_current_snapshot_id(original) === nothing
+
+            drop_table(cat, ["ns"], "t")
+            recreated = create_table(cat, ["ns"], "t", _ar_schema())
+            @test table_uuid(recreated) != pinned_uuid
+
+            commit_with(pin) = RustyIceberg.with_transaction(recreated, cat) do tx
+                files = RustyIceberg.with_data_file_writer(recreated) do w
+                    write(w, (id=Int64[1], value=[1.0]))
+                end
+                with_overwrite(tx) do action
+                    add_data_files(action, files)
+                    assert_requirements(action, pin)
+                end
+            end
+
+            exc = try
+                commit_with([AssertTableUuid(pinned_uuid), AssertRefSnapshotId("main", nothing)])
+                nothing
+            catch e
+                e isa RustyIceberg.IcebergException ? e : rethrow()
+            end
+            @test !isnothing(exc)
+            @test exc.code == RustyIceberg.CATALOG_COMMIT_CONFLICT
+            reloaded = load_table(cat, ["ns"], "t")
+            try
+                @test table_current_snapshot_id(reloaded) === nothing
+            finally
+                free_table(reloaded)
+            end
+
+            # Without the UUID, the pin holds for the re-created table and the commit lands.
+            committed = commit_with([AssertRefSnapshotId("main", nothing)])
+            @test table_current_snapshot_id(committed) !== nothing
+        finally
+            original  != C_NULL && free_table(original)
+            recreated != C_NULL && free_table(recreated)
+            committed != C_NULL && free_table(committed)
+            free_catalog!(cat)
+        end
+    end
+    println("✅ assert_requirements pins the table UUID across a drop and re-create")
+end
