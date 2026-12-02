@@ -12,10 +12,10 @@ default = ["julia"]
 julia = []
 
 [dependencies]
-iceberg = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "b15834987208704c6fe50745032fcb66547d8402" }
-iceberg-catalog-rest = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "b15834987208704c6fe50745032fcb66547d8402" }
-iceberg-storage-opendal = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "b15834987208704c6fe50745032fcb66547d8402", features = ["opendal-azdls"] }
-iceberg-storage-refreshable = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "b15834987208704c6fe50745032fcb66547d8402" }
+iceberg = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "fbc5adc907a29d3b3408347503d384af8aa136a2" }
+iceberg-catalog-rest = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "fbc5adc907a29d3b3408347503d384af8aa136a2" }
+iceberg-storage-opendal = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "fbc5adc907a29d3b3408347503d384af8aa136a2", features = ["opendal-azdls"] }
+iceberg-storage-refreshable = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "fbc5adc907a29d3b3408347503d384af8aa136a2" }
 object_store_ffi = { git = "https://github.com/RelationalAI/object_store_ffi", rev = "bbbbd2f0ab0d609416014cef0d124efa99a515f3", default-features = false }
 tokio = { version = "1.0", features = ["full"] }
 futures = "0.3"
