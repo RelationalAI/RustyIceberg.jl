@@ -1889,7 +1889,7 @@ dependencies = [
 [[package]]
 name = "iceberg"
 version = "0.10.1"
-source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=9dabf9c038597bebce60da8d1e5f2eb3d7de9d8d#9dabf9c038597bebce60da8d1e5f2eb3d7de9d8d"
+source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=b15834987208704c6fe50745032fcb66547d8402#b15834987208704c6fe50745032fcb66547d8402"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -1949,7 +1949,7 @@ dependencies = [
 [[package]]
 name = "iceberg-catalog-rest"
 version = "0.10.1"
-source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=9dabf9c038597bebce60da8d1e5f2eb3d7de9d8d#9dabf9c038597bebce60da8d1e5f2eb3d7de9d8d"
+source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=b15834987208704c6fe50745032fcb66547d8402#b15834987208704c6fe50745032fcb66547d8402"
 dependencies = [
  "async-trait",
  "chrono",
@@ -1970,7 +1970,7 @@ dependencies = [
 [[package]]
 name = "iceberg-property-macro"
 version = "0.10.1"
-source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=9dabf9c038597bebce60da8d1e5f2eb3d7de9d8d#9dabf9c038597bebce60da8d1e5f2eb3d7de9d8d"
+source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=b15834987208704c6fe50745032fcb66547d8402#b15834987208704c6fe50745032fcb66547d8402"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1980,7 +1980,7 @@ dependencies = [
 [[package]]
 name = "iceberg-storage-opendal"
 version = "0.10.1"
-source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=9dabf9c038597bebce60da8d1e5f2eb3d7de9d8d#9dabf9c038597bebce60da8d1e5f2eb3d7de9d8d"
+source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=b15834987208704c6fe50745032fcb66547d8402#b15834987208704c6fe50745032fcb66547d8402"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2000,7 +2000,7 @@ dependencies = [
 [[package]]
 name = "iceberg-storage-refreshable"
 version = "0.10.1"
-source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=9dabf9c038597bebce60da8d1e5f2eb3d7de9d8d#9dabf9c038597bebce60da8d1e5f2eb3d7de9d8d"
+source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=b15834987208704c6fe50745032fcb66547d8402#b15834987208704c6fe50745032fcb66547d8402"
 dependencies = [
  "async-trait",
  "bytes",
