@@ -51,6 +51,13 @@ pub enum IcebergErrorCode {
     CATALOG_NAMESPACE_NOT_EMPTY = 403,
     CATALOG_REST_ONLY = 404,
     CATALOG_COMMIT_CONFLICT = 405,
+    /// The catalog failed while handling a commit (HTTP 500, 502 or 504), so the commit
+    /// may or may not have been applied. Safe to retry when the commit asserts its base
+    /// snapshot: if it was applied, the retry's assertion fails as a commit conflict.
+    CATALOG_COMMIT_STATE_UNKNOWN = 406,
+    /// The catalog is temporarily unavailable (HTTP 429, 502, 503 or 504 outside a commit).
+    /// Transient: the request can be retried.
+    CATALOG_UNAVAILABLE = 407,
     // ── Resource state (5xx) ──────────────────────────────────────────────────
     STATE_RESOURCE_FREED = 501,
     STATE_TRANSACTION_CONSUMED = 502,
@@ -245,8 +252,35 @@ fn classify_data_invalid(detail: &str) -> (IcebergErrorCode, String) {
     }
 }
 
+/// Catalog server failures, from the messages iceberg-rust's REST catalog attaches: a
+/// commit answered with 500, 502 or 504 has an unknown outcome, and any other request
+/// answered with 429, 502, 503 or 504 hit a temporarily unavailable catalog.
+fn classify_catalog_server_error(lower: &str) -> Option<(IcebergErrorCode, String)> {
+    if lower.contains("the commit state is unknown") {
+        return Some((
+            IcebergErrorCode::CATALOG_COMMIT_STATE_UNKNOWN,
+            "Catalog failed during commit; the commit may or may not have been applied".into(),
+        ));
+    }
+    let transient_status = ["429", "502", "503", "504"]
+        .iter()
+        .any(|code| lower.contains(&format!("status: {code}")));
+    if lower.contains("unexpected status code") && transient_status {
+        return Some((
+            IcebergErrorCode::CATALOG_UNAVAILABLE,
+            "Catalog temporarily unavailable".into(),
+        ));
+    }
+    None
+}
+
 fn classify_message(detail: &str) -> (IcebergErrorCode, String) {
     let lower = detail.to_lowercase();
+
+    // ── Catalog server failures ──────────────────────────────────────────────
+    if let Some(classified) = classify_catalog_server_error(&lower) {
+        return classified;
+    }
 
     // ── Auth ──────────────────────────────────────────────────────────────────
     if lower.contains("permissiondenied")
@@ -397,4 +431,75 @@ fn classify_message(detail: &str) -> (IcebergErrorCode, String) {
         IcebergErrorCode::INTERNAL,
         "Internal error (please report this as a bug)".into(),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The code `classify` assigns to an `iceberg::Error`.
+    fn code_of(e: iceberg::Error) -> IcebergErrorCode {
+        classify(anyhow::Error::new(e))
+            .downcast_ref::<ClassifiedError>()
+            .unwrap()
+            .code
+    }
+
+    /// As iceberg-rust's REST catalog reports a commit answered with 500, 502 or 504.
+    #[test]
+    fn commit_server_error_has_unknown_state() {
+        for message in [
+            "An unknown server-side problem occurred; the commit state is unknown.",
+            "A gateway or proxy received an invalid response from the upstream server; the commit state is unknown.",
+            "A server-side gateway timeout occurred; the commit state is unknown.",
+        ] {
+            let e = iceberg::Error::new(iceberg::ErrorKind::Unexpected, message);
+            assert_eq!(code_of(e), IcebergErrorCode::CATALOG_COMMIT_STATE_UNKNOWN);
+        }
+    }
+
+    /// As iceberg-rust's REST catalog reports any other unexpected status.
+    fn unexpected_status(status: &str) -> iceberg::Error {
+        iceberg::Error::new(
+            iceberg::ErrorKind::Unexpected,
+            "Received response with unexpected status code",
+        )
+        .with_context("status", status)
+    }
+
+    #[test]
+    fn transient_status_means_catalog_unavailable() {
+        for status in [
+            "429 Too Many Requests",
+            "502 Bad Gateway",
+            "503 Service Unavailable",
+            "504 Gateway Timeout",
+        ] {
+            assert_eq!(
+                code_of(unexpected_status(status)),
+                IcebergErrorCode::CATALOG_UNAVAILABLE,
+                "{status}"
+            );
+        }
+    }
+
+    #[test]
+    fn other_status_is_not_transient() {
+        for status in ["500 Internal Server Error", "400 Bad Request"] {
+            assert_ne!(
+                code_of(unexpected_status(status)),
+                IcebergErrorCode::CATALOG_UNAVAILABLE,
+                "{status}"
+            );
+        }
+    }
+
+    #[test]
+    fn commit_conflict_stays_a_conflict() {
+        let e = iceberg::Error::new(
+            iceberg::ErrorKind::CatalogCommitConflicts,
+            "CatalogCommitConflicts, one or more requirements failed. The client may retry.",
+        );
+        assert_eq!(code_of(e), IcebergErrorCode::CATALOG_COMMIT_CONFLICT);
+    }
 }
