@@ -164,8 +164,8 @@ impl StorageCredentialsLoader for RestCredentialsLoader {
         response
             .storage_credentials
             .into_iter()
-            .filter(|c| location.starts_with(&c.prefix))
-            .max_by_key(|c| c.prefix.len())
+            .filter(|c| location.starts_with(c.prefix()))
+            .max_by_key(|c| c.prefix().len())
             .ok_or_else(|| unexpected("No matching credential for location"))
     }
 }

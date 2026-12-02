@@ -68,7 +68,7 @@ use std::time::Instant;
 
 use arrow_array::RecordBatch;
 use futures::{Stream, StreamExt};
-use iceberg::arrow::{ArrowReader, ArrowReaderBuilder};
+use iceberg::arrow::{ArrowReader, ArrowReaderBuilder, ArrowReaderOptions};
 use iceberg::io::FileIO;
 use iceberg::Runtime;
 use tokio::sync::{mpsc, Mutex as AsyncMutex, Semaphore};
@@ -82,8 +82,12 @@ use crate::unexpected;
 /// full-scan and incremental-append pipelines.
 pub(crate) fn build_reader(file_io: FileIO, batch_size: usize) -> ArrowReader {
     ArrowReaderBuilder::new(file_io, Runtime::current())
-        .with_data_file_concurrency_limit(1)
-        .with_batch_size(batch_size)
+        .with_options(
+            ArrowReaderOptions::builder()
+                .with_data_file_concurrency_limit(1)
+                .with_batch_size(batch_size)
+                .build(),
+        )
         .build()
 }
 

@@ -74,7 +74,6 @@ pub extern "C" fn iceberg_new_scan(
     let scan_builder = table_ref
         .table
         .scan()
-        .with_batch_size(Some(perf.batch_size as usize))
         .with_manifest_file_concurrency_limit(perf.manifest_file_concurrency_limit as usize)
         .with_manifest_entry_concurrency_limit(perf.manifest_entry_concurrency_limit as usize);
     Box::into_raw(Box::new(IcebergScan {
