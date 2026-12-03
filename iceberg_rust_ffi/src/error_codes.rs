@@ -51,9 +51,10 @@ pub enum IcebergErrorCode {
     CATALOG_NAMESPACE_NOT_EMPTY = 403,
     CATALOG_REST_ONLY = 404,
     CATALOG_COMMIT_CONFLICT = 405,
-    /// The catalog failed while handling a commit (HTTP 500, 502 or 504), so the commit
-    /// may or may not have been applied. Safe to retry when the commit asserts its base
-    /// snapshot: if it was applied, the retry's assertion fails as a commit conflict.
+    /// A commit failed in a way that leaves its outcome unknown: the catalog answered it
+    /// with HTTP 500, 502 or 504, or the commit hit a network failure or an unavailable
+    /// catalog. Safe to retry when the commit asserts its base snapshot: if it was
+    /// applied, the retry's assertion fails as a commit conflict.
     CATALOG_COMMIT_STATE_UNKNOWN = 406,
     /// The catalog is temporarily unavailable (HTTP 429, 502, 503 or 504 outside a commit).
     /// Transient: the request can be retried.

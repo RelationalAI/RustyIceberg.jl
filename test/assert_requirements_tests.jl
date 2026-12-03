@@ -510,3 +510,74 @@ end
     @test length(Set([a, b, AssertRefSnapshotId("main", nothing)])) == 2
     @test hash(AssertTableUuid("u")) != hash(AssertRefSnapshotId("u", nothing))
 end
+
+@testset "assert_requirements pins commits through the REST catalog" begin
+    # The tests above use the in-memory catalog, which checks requirements in-process.
+    # Production commits go through a REST catalog: requirements travel as JSON, the
+    # catalog enforces them, a failed one comes back as 409, and iceberg-rust's commit
+    # loop reloads the table, rebases and retries on 409 before giving up. A pin must
+    # survive all of that.
+    catalog = RustyIceberg.catalog_create_rest(get_catalog_uri(); properties=get_catalog_properties())
+    ns = ["test_assert_req_$(round(Int, time() * 1000))"]
+    name = "pinned"
+    table = C_NULL
+    first = C_NULL
+    second = C_NULL
+    try
+        create_namespace(catalog, ns)
+        table = create_table(catalog, ns, name, _ar_schema())
+        uuid = table_uuid(table)
+        @test table_current_snapshot_id(table) === nothing
+
+        commit_from(base, pin, id) = RustyIceberg.with_transaction(base, catalog) do tx
+            files = RustyIceberg.with_data_file_writer(base; prefix="d$id") do w
+                write(w, (id=Int64[id], value=[Float64(id)]))
+            end
+            with_overwrite(tx) do action
+                add_data_files(action, files)
+                assert_requirements(action, [AssertTableUuid(uuid), AssertRefSnapshotId("main", pin)])
+            end
+        end
+
+        # A commit pinned to the state it was built from lands.
+        first = commit_from(table, nothing, 1)
+        first_id = table_current_snapshot_id(first)
+        @test first_id !== nothing
+
+        # Re-running that commit from the same stale handle, as a retry after a commit
+        # whose outcome was unknown would, must not land a second time. Unpinned, the
+        # commit loop would rebase it onto the new snapshot and succeed.
+        exc = try
+            commit_from(table, nothing, 2)
+            nothing
+        catch e
+            e isa RustyIceberg.IcebergException ? e : rethrow()
+        end
+        @test !isnothing(exc)
+        @test exc.code == RustyIceberg.CATALOG_COMMIT_CONFLICT
+        reloaded = load_table(catalog, ns, name)
+        try
+            @test table_current_snapshot_id(reloaded) == first_id
+        finally
+            free_table(reloaded)
+        end
+
+        # A commit pinned to the current snapshot lands.
+        second = commit_from(first, first_id, 3)
+        @test table_current_snapshot_id(second) != first_id
+    finally
+        table != C_NULL && free_table(table)
+        first != C_NULL && free_table(first)
+        second != C_NULL && free_table(second)
+        try
+            drop_table(catalog, ns, name)
+        catch
+        end
+        try
+            drop_namespace(catalog, ns)
+        catch
+        end
+        free_catalog!(catalog)
+    end
+    println("✅ assert_requirements pins commits through the REST catalog")
+end
