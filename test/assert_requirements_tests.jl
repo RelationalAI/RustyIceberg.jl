@@ -501,3 +501,12 @@ end
     end
     println("✅ assert_requirements pins the table UUID across a drop and re-create")
 end
+
+@testset "TableRequirement equality and hashing agree" begin
+    a = AssertRefSnapshotId("main", 7)
+    b = AssertRefSnapshotId("main", 7)
+    @test a == b
+    @test hash(a) == hash(b)
+    @test length(Set([a, b, AssertRefSnapshotId("main", nothing)])) == 2
+    @test hash(AssertTableUuid("u")) != hash(AssertRefSnapshotId("u", nothing))
+end

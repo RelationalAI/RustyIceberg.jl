@@ -122,6 +122,9 @@ _to_json_dict(r::AssertDefaultSortOrderId) = Dict{String,Any}(
 # instances with the same fields should compare equal even when they aren't the same object.
 Base.:(==)(a::T, b::T) where {T<:TableRequirement} =
     all(f -> getfield(a, f) == getfield(b, f), fieldnames(T))
+# Equal values must hash equally (e.g. as `Dict` keys or in a `Set`).
+Base.hash(r::T, h::UInt) where {T<:TableRequirement} =
+    foldl((acc, f) -> hash(getfield(r, f), acc), fieldnames(T); init=hash(T, h))
 
 """
     Transaction

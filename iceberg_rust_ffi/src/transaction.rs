@@ -4,7 +4,7 @@
 /// enabling Julia to create transactions, add data files via FastAppendAction,
 /// and commit changes to Iceberg tables.
 use crate::catalog::IcebergCatalog;
-use crate::error_codes::{classified_error, classify_iceberg, IcebergErrorCode};
+use crate::error_codes::{classified_error, classify_commit, IcebergErrorCode};
 use crate::response::IcebergBoxedResponse;
 use crate::table::IcebergTable;
 use crate::util::parse_properties;
@@ -310,7 +310,7 @@ export_runtime_op!(
         let catalog = catalog_ref.get_catalog()
             .ok_or_else(|| classified_error(IcebergErrorCode::STATE_RESOURCE_FREED, "Resource has been freed", "Catalog not initialized"))?;
 
-        let updated_table = tx.commit(catalog).await.map_err(|e| classify_iceberg(e))?;
+        let updated_table = tx.commit(catalog).await.map_err(|e| classify_commit(e))?;
 
         Ok::<IcebergTable, anyhow::Error>(IcebergTable { table: updated_table })
     },
@@ -423,7 +423,8 @@ pub extern "C" fn iceberg_overwrite_action_set_snapshot_properties(
 /// assert a pinned base snapshot id that differs from whatever the table this transaction was
 /// created from currently reports, supply your own `assert-ref-snapshot-id` requirement here.
 /// Any other requirement kind is added alongside the derived ones. Calling this more than once
-/// accumulates requirements rather than replacing the whole set.
+/// accumulates requirements rather than replacing the whole set. Supplied requirements are
+/// checked only by the catalog, and every one is sent, so contradictory ones fail the commit.
 ///
 /// Copies `requirements_json`. Returns 0 on success, non-zero on error (including malformed JSON).
 #[no_mangle]
