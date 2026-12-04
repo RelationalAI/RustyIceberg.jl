@@ -62,11 +62,11 @@ mod response;
 // Utility module for FFI parsing
 mod util;
 
+#[cfg(test)]
+mod tls_tests;
+
 // Stable error codes and classifier
 mod error_codes;
-
-// TLS crypto provider selection
-mod tls;
 pub use error_codes::{classified_error, classify, ClassifiedError};
 
 // Re-export types and functions from submodules
@@ -263,9 +263,6 @@ pub extern "C" fn iceberg_init_runtime(
 
     // Initialize tracing subscriber
     let _ = tracing_subscriber::fmt::try_init();
-
-    // Use a TLS crypto provider with post-quantum hybrid key exchange
-    tls::install_default_crypto_provider();
 
     // Build tokio runtime
     let mut rt_builder = tokio::runtime::Builder::new_multi_thread();

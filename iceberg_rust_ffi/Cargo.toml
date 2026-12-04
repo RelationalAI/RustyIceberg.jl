@@ -18,10 +18,8 @@ iceberg-storage-opendal = { git = "https://github.com/RelationalAI/iceberg-rust.
 iceberg-storage-refreshable = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "fbc5adc907a29d3b3408347503d384af8aa136a2" }
 object_store_ffi = { git = "https://github.com/RelationalAI/object_store_ffi", rev = "bbbbd2f0ab0d609416014cef0d124efa99a515f3", default-features = false }
 tokio = { version = "1.0", features = ["full"] }
-# TLS crypto provider for every rustls client in the library (see `tls.rs`). aws-lc-rs +
-# prefer-post-quantum makes the hybrid X25519MLKEM768 key exchange the preferred group; needs
-# rustls >= 0.23.27.
-rustls = { version = "0.23.27", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "tls12", "logging"] }
+# Makes every aws-lc-rs TLS client offer the post-quantum X25519MLKEM768 key exchange first.
+rustls = { version = "0.23.27", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum"] }
 futures = "0.3"
 libc = "0.2"
 anyhow = "1.0"
@@ -43,7 +41,6 @@ serde_json = "1.0.142"
 strum = { version = "0.26", features = ["derive"] }
 
 [dev-dependencies]
-rcgen = "0.13"
 tokio-rustls = { version = "0.26", default-features = false }
 bytes = "1"
 tempfile = "3.0"
