@@ -62,6 +62,9 @@ mod response;
 // Utility module for FFI parsing
 mod util;
 
+#[cfg(test)]
+mod tls_tests;
+
 // Stable error codes and classifier
 mod error_codes;
 pub use error_codes::{classified_error, classify, ClassifiedError};
