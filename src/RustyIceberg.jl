@@ -16,7 +16,7 @@ export NOT_FOUND_NAMESPACE, NOT_FOUND_SNAPSHOT
 export AUTH_FAILED, AUTH_TOKEN_EXPIRED, AUTH_INSUFFICIENT
 export DATA_METADATA_INVALID, DATA_FILE_CORRUPT, DATA_SCHEMA_MISMATCH, DATA_TYPE_MISMATCH
 export CATALOG_TABLE_EXISTS, CATALOG_NAMESPACE_EXISTS, CATALOG_NAMESPACE_NOT_EMPTY
-export CATALOG_REST_ONLY, CATALOG_COMMIT_CONFLICT
+export CATALOG_REST_ONLY, CATALOG_COMMIT_CONFLICT, CATALOG_COMMIT_STATE_UNKNOWN, CATALOG_UNAVAILABLE
 export STATE_RESOURCE_FREED, STATE_TRANSACTION_CONSUMED, STATE_WRITER_CLOSED
 export IO_NETWORK, IO_S3, IO_LOCAL
 export INTERNAL
@@ -50,6 +50,10 @@ export Transaction, DataFiles, free_transaction!, free_data_files!, commit, tran
 export FastAppendAction, free_fast_append_action!, add_data_files, apply, with_fast_append
 export OverwriteAction, free_overwrite_action!, delete_data_files, with_overwrite, list_data_files
 export set_snapshot_properties
+export TableRequirement, AssertTableDoesNotExist, AssertTableUuid, AssertRefSnapshotId
+export AssertCurrentSchemaId, AssertLastAssignedFieldId, AssertLastAssignedPartitionId
+export AssertDefaultSpecId, AssertDefaultSortOrderId
+export assert_requirements
 export DataFileWriter, free_writer!, close_writer, set_encode_workers!
 export WriterConfig, CompressionCodec, UNCOMPRESSED, SNAPPY, GZIP, LZ4, ZSTD, LZ4_RAW
 export RowChunk, flush!
@@ -412,6 +416,8 @@ mapping at test time.
     CATALOG_NAMESPACE_NOT_EMPTY = 403
     CATALOG_REST_ONLY        = 404
     CATALOG_COMMIT_CONFLICT  = 405
+    CATALOG_COMMIT_STATE_UNKNOWN = 406
+    CATALOG_UNAVAILABLE      = 407
     STATE_RESOURCE_FREED     = 501
     STATE_TRANSACTION_CONSUMED = 502
     STATE_WRITER_CLOSED      = 503
