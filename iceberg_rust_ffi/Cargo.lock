@@ -2015,7 +2015,7 @@ dependencies = [
 
 [[package]]
 name = "iceberg_rust_ffi"
-version = "0.9.8"
+version = "0.9.9"
 dependencies = [
  "anyhow",
  "arrow-array",
@@ -2035,11 +2035,13 @@ dependencies = [
  "object_store_ffi",
  "once_cell",
  "parquet",
+ "rustls",
  "serde",
  "serde_json",
  "strum 0.26.3",
  "tempfile",
  "tokio",
+ "tokio-rustls",
  "tracing",
  "tracing-subscriber",
 ]
