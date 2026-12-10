@@ -581,3 +581,39 @@ end
     end
     println("✅ assert_requirements pins commits through the REST catalog")
 end
+
+@testset "table_current_schema_id and AssertCurrentSchemaId" begin
+    mktempdir() do warehouse
+        cat = catalog_create_memory(warehouse)
+        table = C_NULL
+        try
+            create_namespace(cat, ["ns"])
+            table = create_table(cat, ["ns"], "t", _ar_schema())
+            schema_id = table_current_schema_id(table)
+            @test schema_id === Int32(0)
+
+            commit_asserting(id) = RustyIceberg.with_transaction(table, cat) do tx
+                with_overwrite(tx) do action
+                    files = RustyIceberg.with_data_file_writer(table; prefix="s$(id)") do w
+                        write(w, (id=Int64[1], value=[1.0]))
+                    end
+                    add_data_files(action, files)
+                    assert_requirements(action, [AssertCurrentSchemaId(id)])
+                end
+            end
+
+            # A schema the table isn't at fails the commit as a conflict.
+            err = @test_throws IcebergException commit_asserting(schema_id + 1)
+            @test err.value.code == RustyIceberg.CATALOG_COMMIT_CONFLICT
+
+            # The schema it is at lets the commit through.
+            updated = commit_asserting(schema_id)
+            @test !isnothing(table_current_snapshot_id(updated))
+            @test table_current_schema_id(updated) == schema_id
+            free_table(updated)
+        finally
+            table != C_NULL && free_table(table)
+            free_catalog!(cat)
+        end
+    end
+end

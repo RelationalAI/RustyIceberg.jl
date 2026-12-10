@@ -23,7 +23,7 @@ export INTERNAL
 export new_incremental_scan, free_incremental_scan!
 export scan_incremental_nested!, nested_incremental_arrow_stream
 export table_open, free_table, new_scan, free_scan!
-export table_location, table_uuid, table_format_version, table_last_sequence_number, table_last_updated_ms, table_current_snapshot_id, table_schema, table_current_snapshot_summary
+export table_location, table_uuid, table_format_version, table_last_sequence_number, table_last_updated_ms, table_current_snapshot_id, table_schema, table_current_schema_id, table_current_snapshot_summary
 export IcebergPerfConfig
 export select_columns!, with_snapshot_id!
 export with_file_column!, with_pos_column!
@@ -672,6 +672,18 @@ function table_schema(table::Table)
     result = unsafe_string(ptr)
     @ccall rust_lib.iceberg_destroy_cstring(ptr::Ptr{Cchar})::Cint
     return result
+end
+
+"""
+    table_current_schema_id(table::Table)::Int32
+
+Get the ID of an Iceberg table's current schema: the `current-schema-id` of its metadata.
+
+A schema change makes no snapshot, so this, not the current snapshot, tells whether the
+schema changed since the table was loaded (see [`AssertCurrentSchemaId`](@ref)).
+"""
+function table_current_schema_id(table::Table)
+    return Int32(JSON.parse(table_schema(table))["schema-id"])
 end
 
 """
