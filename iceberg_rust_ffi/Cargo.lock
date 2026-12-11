@@ -156,6 +156,24 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d62b7694a562cdf5a74227903507c56ab2cc8bdd1f781ed5cb4cf9c9f810bfc"
 
 [[package]]
+name = "arrow"
+version = "60.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c5ae4998cf4c111d52898382fbe81f37213b1a420677f480c55925eddfd46217"
+dependencies = [
+ "arrow-arith",
+ "arrow-array",
+ "arrow-buffer",
+ "arrow-cast",
+ "arrow-data",
+ "arrow-ord",
+ "arrow-row",
+ "arrow-schema",
+ "arrow-select",
+ "arrow-string",
+]
+
+[[package]]
 name = "arrow-arith"
 version = "60.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -293,6 +311,19 @@ dependencies = [
  "arrow-data",
  "arrow-schema",
  "arrow-select",
+]
+
+[[package]]
+name = "arrow-row"
+version = "60.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "79af8292302d7c3a1b64469a91afd33b34e7567365030098fdf4faa8130d43c3"
+dependencies = [
+ "arrow-array",
+ "arrow-buffer",
+ "arrow-data",
+ "arrow-schema",
+ "half",
 ]
 
 [[package]]
@@ -1889,7 +1920,7 @@ dependencies = [
 [[package]]
 name = "iceberg"
 version = "0.10.1"
-source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=fbc5adc907a29d3b3408347503d384af8aa136a2#fbc5adc907a29d3b3408347503d384af8aa136a2"
+source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=72f6302eb2b07ec71ca88ec703fa6138abdb09f3#72f6302eb2b07ec71ca88ec703fa6138abdb09f3"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -1926,6 +1957,7 @@ dependencies = [
  "ordered-float",
  "parquet",
  "parquet-geospatial",
+ "parquet-variant-compute",
  "rand 0.9.5",
  "reqwest 0.13.5",
  "roaring",
@@ -1949,12 +1981,13 @@ dependencies = [
 [[package]]
 name = "iceberg-catalog-rest"
 version = "0.10.1"
-source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=fbc5adc907a29d3b3408347503d384af8aa136a2#fbc5adc907a29d3b3408347503d384af8aa136a2"
+source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=72f6302eb2b07ec71ca88ec703fa6138abdb09f3#72f6302eb2b07ec71ca88ec703fa6138abdb09f3"
 dependencies = [
  "async-trait",
  "chrono",
  "http",
  "iceberg",
+ "iceberg-property-macro",
  "itertools",
  "moka",
  "reqwest 0.13.5",
@@ -1970,7 +2003,7 @@ dependencies = [
 [[package]]
 name = "iceberg-property-macro"
 version = "0.10.1"
-source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=fbc5adc907a29d3b3408347503d384af8aa136a2#fbc5adc907a29d3b3408347503d384af8aa136a2"
+source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=72f6302eb2b07ec71ca88ec703fa6138abdb09f3#72f6302eb2b07ec71ca88ec703fa6138abdb09f3"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1980,7 +2013,7 @@ dependencies = [
 [[package]]
 name = "iceberg-storage-opendal"
 version = "0.10.1"
-source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=fbc5adc907a29d3b3408347503d384af8aa136a2#fbc5adc907a29d3b3408347503d384af8aa136a2"
+source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=72f6302eb2b07ec71ca88ec703fa6138abdb09f3#72f6302eb2b07ec71ca88ec703fa6138abdb09f3"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -2000,7 +2033,7 @@ dependencies = [
 [[package]]
 name = "iceberg-storage-refreshable"
 version = "0.10.1"
-source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=fbc5adc907a29d3b3408347503d384af8aa136a2#fbc5adc907a29d3b3408347503d384af8aa136a2"
+source = "git+https://github.com/RelationalAI/iceberg-rust.git?rev=72f6302eb2b07ec71ca88ec703fa6138abdb09f3#72f6302eb2b07ec71ca88ec703fa6138abdb09f3"
 dependencies = [
  "async-trait",
  "bytes",
@@ -3230,6 +3263,52 @@ dependencies = [
 ]
 
 [[package]]
+name = "parquet-variant"
+version = "60.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "767810501f136d7119d9994f0b8416e8317fa12d2275b18643be22c31250f3a6"
+dependencies = [
+ "arrow-schema",
+ "chrono",
+ "half",
+ "indexmap 2.14.0",
+ "simdutf8",
+ "uuid",
+]
+
+[[package]]
+name = "parquet-variant-compute"
+version = "60.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "1ca6817ff1888d9a10c1a7a4637e950b526fe3af18ce9d7e09c46b2d88bd1c6b"
+dependencies = [
+ "arrow",
+ "arrow-schema",
+ "chrono",
+ "half",
+ "indexmap 2.14.0",
+ "num-traits",
+ "parquet-variant",
+ "parquet-variant-json",
+ "uuid",
+]
+
+[[package]]
+name = "parquet-variant-json"
+version = "60.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0c0a0669b33ee0cec592d3926500b71355ee854c482e3e492a44ca28ba460223"
+dependencies = [
+ "arrow-schema",
+ "base64 0.23.1",
+ "chrono",
+ "parquet-variant",
+ "ryu",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
 name = "pbkdf2"
 version = "0.12.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4232,9 +4311,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.151"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",

@@ -120,7 +120,10 @@ def ensure_catalog_exists(token):
         # Define catalog creation payload
         storage_config_info = {
             "storageType": "S3",
-            "endpoint": "http://minio:9000",
+            # The endpoint vended to clients, which run on the host: a table's vended
+            # config takes precedence over a client's own `s3.endpoint`. Polaris itself
+            # reaches MinIO inside the docker network.
+            "endpoint": "http://localhost:9000",
             "endpointInternal": "http://minio:9000",
             "pathStyleAccess": True,
         }

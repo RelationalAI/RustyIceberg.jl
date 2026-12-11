@@ -642,7 +642,7 @@ end
         # When using load_credentials=true, the catalog will provide vended credentials
         s3_config = get_s3_config()
         props = get_catalog_properties_minimal()
-        # Note: We include s3.endpoint as we would get the domain name `minio` otherwise.
+        # A table's vended config, which names the endpoint too, takes precedence over these.
         props["s3.endpoint"] = s3_config["endpoint"]
         props["s3.region"] = s3_config["region"]
         catalog = RustyIceberg.catalog_create_rest(catalog_uri; properties=props)
