@@ -1,6 +1,6 @@
 [package]
 name = "iceberg_rust_ffi"
-version = "0.9.10"
+version = "0.9.11"
 edition = "2021"
 
 [lib]
@@ -12,10 +12,10 @@ default = ["julia"]
 julia = []
 
 [dependencies]
-iceberg = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "32b77c370c9384c622afc404d2f72188c53a464e" }
-iceberg-catalog-rest = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "32b77c370c9384c622afc404d2f72188c53a464e" }
-iceberg-storage-opendal = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "32b77c370c9384c622afc404d2f72188c53a464e", features = ["opendal-azdls"] }
-iceberg-storage-refreshable = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "32b77c370c9384c622afc404d2f72188c53a464e" }
+iceberg = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "7cff18b5c1922952897ae4f6529e888108c5b157" }
+iceberg-catalog-rest = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "7cff18b5c1922952897ae4f6529e888108c5b157" }
+iceberg-storage-opendal = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "7cff18b5c1922952897ae4f6529e888108c5b157", features = ["opendal-azdls"] }
+iceberg-storage-refreshable = { git = "https://github.com/RelationalAI/iceberg-rust.git", rev = "7cff18b5c1922952897ae4f6529e888108c5b157" }
 object_store_ffi = { git = "https://github.com/RelationalAI/object_store_ffi", rev = "bbbbd2f0ab0d609416014cef0d124efa99a515f3", default-features = false }
 tokio = { version = "1.0", features = ["full"] }
 # Makes every aws-lc-rs TLS client offer the post-quantum X25519MLKEM768 key exchange first.
